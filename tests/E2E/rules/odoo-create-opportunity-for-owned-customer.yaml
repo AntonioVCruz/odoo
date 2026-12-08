@@ -1,0 +1,13 @@
+# Caller provides unique e2e_customer/e2e_opportunity; uses the existing owned customer.
+steps: |
+  click "Sales"
+  click "My Pipeline"
+  click "New"
+  enter stored value "e2e_customer" into "Contact"
+  click exactly stored value "e2e_customer"
+  enter stored value "e2e_opportunity" into "Opportunity's Name"
+  click "Edit"
+  check that page contains "Expected Revenue" and stop test if fails
+  check that page contains stored value from "e2e_opportunity" and stop test if fails
+  check that input to the right of "Contact" has value stored value "e2e_customer" and stop test if fails
+labels: [odoo-phase4]

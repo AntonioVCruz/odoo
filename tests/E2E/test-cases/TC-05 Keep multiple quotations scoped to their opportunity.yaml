@@ -1,0 +1,97 @@
+customSteps: |
+  odoo-sign-in
+  generate from regex "[a-z0-9]{18}", and save as "e2e_nonce"
+  save string with parameters "E2E Customer ${e2e_nonce}" as "e2e_customer"
+  save string with parameters "E2E Opportunity A ${e2e_nonce}" as "e2e_opportunity_a"
+  save string with parameters "E2E Opportunity B ${e2e_nonce}" as "e2e_opportunity_b"
+  odoo-create-owned-customer
+  save string with parameters "${e2e_opportunity_a}" as "e2e_opportunity"
+  odoo-create-opportunity-for-owned-customer
+  save value "1" as "e2e_quantity"
+  save value "10.00" as "e2e_expected_total"
+  odoo-create-service-quotation-with-quantity
+  save string with parameters "${e2e_quotation}" as "e2e_quotation_a1"
+  click "Sales"
+  click "My Pipeline"
+  click stored value "e2e_opportunity_a"
+  check that page contains "Expected Revenue" and stop test if fails
+  save value "2" as "e2e_quantity"
+  save value "20.00" as "e2e_expected_total"
+  odoo-create-service-quotation-with-quantity
+  save string with parameters "${e2e_quotation}" as "e2e_quotation_a2"
+  save string with parameters "${e2e_opportunity_b}" as "e2e_opportunity"
+  odoo-create-opportunity-for-owned-customer
+  save value "3" as "e2e_quantity"
+  save value "30.00" as "e2e_expected_total"
+  odoo-create-service-quotation-with-quantity
+  save string with parameters "${e2e_quotation}" as "e2e_quotation_b1"
+  click "Sales"
+  click "My Pipeline"
+  click stored value "e2e_opportunity_a"
+  check that page contains "Expected Revenue" and stop test if fails
+  check that page from string with parameters "The current opportunity is ${e2e_opportunity_a} and its Quotations smart button shows 2." using ai and stop test if fails
+  click "Quotations"
+  check that page contains stored value from "e2e_quotation_a1" and stop test if fails
+  check that page contains stored value from "e2e_quotation_a2" and stop test if fails
+  check that page doesn't contain stored value from "e2e_quotation_b1" and stop test if fails
+  check that page from string with parameters "The quotation results list has exactly two records, with references ${e2e_quotation_a1} and ${e2e_quotation_a2}." using ai and stop test if fails
+  click stored value "e2e_quotation_a2"
+  check that page contains "Order Lines" and stop test if fails
+  check that page contains stored value from "e2e_quotation_a2" and stop test if fails
+  check that input to the right of "Customer" has value stored value "e2e_customer" and stop test if fails
+  click "Other Info"
+  scroll down on "Tracking" using the mouse until page contains "Medium"
+  check that page from string with parameters "The Tracking section's Opportunity field displays exactly ${e2e_opportunity_a}." using ai and stop test if fails
+  click "Sales"
+  click "My Pipeline"
+  click stored value "e2e_opportunity_b"
+  check that page contains "Expected Revenue" and stop test if fails
+  check that page from string with parameters "The current opportunity is ${e2e_opportunity_b} and its Quotations smart button shows 1." using ai and stop test if fails
+  click "Quotations"
+  check that page contains "Order Lines" and stop test if fails
+  check that page contains stored value from "e2e_quotation_b1" and stop test if fails
+  check that input to the right of "Customer" has value stored value "e2e_customer" and stop test if fails
+  click "Other Info"
+  scroll down on "Tracking" using the mouse until page contains "Medium"
+  check that page from string with parameters "The Tracking section's Opportunity field displays exactly ${e2e_opportunity_b}." using ai and stop test if fails
+  odoo-delete-current-record
+  check that page contains "New" and stop test if fails
+  check that page doesn't contain stored value from "e2e_quotation_b1" and stop test if fails
+  click "Sales"
+  click "My Pipeline"
+  click stored value "e2e_opportunity_a"
+  check that page contains "Expected Revenue" and stop test if fails
+  click "Quotations"
+  check that page contains stored value from "e2e_quotation_a1" and stop test if fails
+  check that page contains stored value from "e2e_quotation_a2" and stop test if fails
+  click stored value "e2e_quotation_a1"
+  check that page contains "Order Lines" and stop test if fails
+  check that page contains stored value from "e2e_quotation_a1" and stop test if fails
+  odoo-delete-current-record
+  check that page contains "New" and stop test if fails
+  check that page doesn't contain stored value from "e2e_quotation_a1" and stop test if fails
+  click stored value "e2e_quotation_a2"
+  check that page contains "Order Lines" and stop test if fails
+  check that page contains stored value from "e2e_quotation_a2" and stop test if fails
+  odoo-delete-current-record
+  check that page contains "New" and stop test if fails
+  check that page doesn't contain stored value from "e2e_quotation_a2" and stop test if fails
+  click "Sales"
+  click "My Pipeline"
+  click stored value "e2e_opportunity_a"
+  check that page contains "Expected Revenue" and stop test if fails
+  odoo-delete-current-record
+  check that page contains "New" and stop test if fails
+  check that page doesn't contain stored value from "e2e_opportunity_a" and stop test if fails
+  click stored value "e2e_opportunity_b"
+  check that page contains "Expected Revenue" and stop test if fails
+  odoo-delete-current-record
+  check that page contains "New" and stop test if fails
+  check that page doesn't contain stored value from "e2e_opportunity_b" and stop test if fails
+  click "Sales"
+  click "Customers"
+  click stored value "e2e_customer"
+  odoo-delete-current-record
+  check that page contains "New" and stop test if fails
+  check that page doesn't contain stored value from "e2e_customer" and stop test if fails
+labels: [odoo-phase4, odoo-tc05]
