@@ -101,6 +101,11 @@ class VerificationTests(unittest.TestCase):
                     ci_run.suite_idle('fixture-suite', 'fixture-token', opener)
         with self.assertRaises(urllib.error.URLError):
             ci_run.suite_idle('fixture-suite', 'fixture-token', unittest.mock.Mock(side_effect=urllib.error.URLError('offline')))
+        # Live API returns /suites/ while CLI output uses /test-suites/.
+        response = unittest.mock.MagicMock()
+        response.__enter__.return_value.status = 200
+        response.__enter__.return_value.read.return_value = b'{"type":"WebDesktopChrome","detailsUrl":"https://app.testrigor.com/suites/fixture-suite/runs/fixture-run"}'
+        ci_run.suite_idle('fixture-suite', 'fixture-token', unittest.mock.Mock(return_value=response))
         for body in (b'<html>OK</html>', b'{}', b'{"type":"WebDesktopChrome","detailsUrl":"https://wrong.example"}'):
             response = unittest.mock.MagicMock()
             response.__enter__.return_value.status = 200

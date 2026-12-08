@@ -73,7 +73,9 @@ def suite_idle(suite, token, opener=urllib.request.urlopen):
             error.close()
     # CLI 3.0.0: 227 new, 228 running; 200 finished, 229 canceled, 230 failed.
     # Unknown/unauthorized/network states fail closed. This is not an atomic global lock.
-    if status not in {200, 229, 230} or body.get('type') != 'WebDesktopChrome' or not str(body.get('detailsUrl', '')).startswith('https://app.testrigor.com/test-suites/' + suite + '/runs/'):
+    details = str(body.get('detailsUrl', ''))
+    valid_details = re.fullmatch(r'https://app\.testrigor\.com/(?:test-suites|suites)/' + re.escape(suite) + r'/runs/[A-Za-z0-9_-]+', details) is not None
+    if status not in {200, 229, 230} or body.get('type') != 'WebDesktopChrome' or not valid_details:
         msg = 'Remote suite is busy or idle status could not be established; no run was launched.'
         raise ValueError(msg)
 
