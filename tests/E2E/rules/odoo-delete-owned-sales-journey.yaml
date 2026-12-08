@@ -1,0 +1,19 @@
+# Entry: the current owned sale.order must be draft or cancelled; callers cancel confirmed orders first.
+steps: |
+  odoo-delete-current-record
+  check that page contains "New" and stop test if fails
+  check that page doesn't contain stored value from "e2e_quotation" and stop test if fails
+  click "Sales"
+  click "My Pipeline"
+  click stored value "e2e_opportunity"
+  check that page contains "Expected Revenue" and stop test if fails
+  odoo-delete-current-record
+  check that page contains "New" and stop test if fails
+  check that page doesn't contain stored value from "e2e_opportunity" and stop test if fails
+  click "Sales"
+  click "Customers"
+  click stored value "e2e_customer"
+  odoo-delete-current-record
+  check that page contains "New" and stop test if fails
+  check that page doesn't contain stored value from "e2e_customer" and stop test if fails
+labels: [odoo-phase4]

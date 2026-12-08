@@ -1,0 +1,14 @@
+steps: |
+  clear cookies
+  reload
+  check that page contains "Log in" and stop test if fails
+  enter stored value "e2e_username" into "Email"
+  enter stored value "e2e_password" into "Password"
+  click "Log in"
+  click "Home Menu"
+  click "CRM"
+  click "Sales"
+  click "My Pipeline"
+  click "Kanban View"
+  check that page contains "Pipeline"
+labels: [odoo-phase3]

@@ -1,0 +1,41 @@
+# The empty selection must be rejected; the same wizard must then accept the owned customer.
+customSteps: |
+  odoo-sign-in
+  generate from regex "[a-z0-9]{18}", and save as "e2e_nonce"
+  save string with parameters "E2E Customer ${e2e_nonce}" as "e2e_customer"
+  save string with parameters "E2E Opportunity ${e2e_nonce}" as "e2e_opportunity"
+  save value "1" as "e2e_quantity"
+  save value "10.00" as "e2e_expected_total"
+  odoo-create-owned-customer
+  click "Sales"
+  click "My Pipeline"
+  click "New"
+  enter stored value "e2e_opportunity" into "Opportunity's Name"
+  click "Edit"
+  check that page contains stored value from "e2e_opportunity" and stop test if fails
+  check that input to the right of "Contact" has value "" and stop test if fails
+  click "New Quotation"
+  check that page contains "Who should be linked to this new Quotation?" and stop test if fails
+  click "Link to an existing customer"
+  check that input to the right of "Customer" has value "" and stop test if fails
+  click "Go to Quotation"
+  check that page contains "Missing required fields" and stop test if fails
+  check that page contains "Who should be linked to this new Quotation?" and stop test if fails
+  check that page doesn't contain "Order Lines" and stop test if fails
+  check that input to the right of "Customer" has value "" and stop test if fails
+  enter stored value "e2e_customer" into "Customer"
+  click stored value "e2e_customer"
+  check that input to the right of "Customer" has value stored value "e2e_customer" and stop test if fails
+  click "Go to Quotation"
+  check that page contains "Order Lines" and stop test if fails
+  check that input to the right of "Customer" has value stored value "e2e_customer" and stop test if fails
+  click "Save manually"
+  grab value of "S[0-9]+" and save it as "e2e_quotation"
+  click "Catalog"
+  check that page contains stored value from "e2e_product" and stop test if fails
+  click "Add" below stored value "e2e_product"
+  check that input below stored value "e2e_product" has value stored value "e2e_quantity" and stop test if fails
+  click "Back to Quotation"
+  odoo-verify-saved-crm-quotation
+  odoo-delete-owned-sales-journey
+labels: [odoo-phase4, odoo-tc03]

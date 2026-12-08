@@ -1,0 +1,13 @@
+# Entry: an unlocked, owned confirmed order. Cancellation must precede deletion.
+steps: |
+  check that page contains stored value from "e2e_quotation" and stop test if fails
+  check that page "Sales Order is highlighted as the active order status." using ai and stop test if fails
+  click "Cancel"
+  check that page contains "Cancel Order" and stop test if fails
+  click "Yes, cancel order"
+  check that page contains "Set to Quotation" and stop test if fails
+  reload
+  check that page contains "Set to Quotation" and stop test if fails
+  check that page contains stored value from "e2e_quotation" and stop test if fails
+  check that page "Cancelled is highlighted as the active order status." using ai and stop test if fails
+labels: [odoo-phase4]
