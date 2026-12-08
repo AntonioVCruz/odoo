@@ -1,0 +1,65 @@
+# Total row uses a parameterized Vision AI assertion; retain the exact stored expected amount.
+customSteps: |
+  odoo-sign-in
+  generate from regex "[a-z0-9]{18}", and save as "e2e_nonce"
+  save string with parameters "E2E Customer ${e2e_nonce}" as "e2e_customer"
+  save string with parameters "E2E Opportunity ${e2e_nonce}" as "e2e_opportunity"
+  click "Sales"
+  click "Customers"
+  click "New"
+  enter stored value "e2e_customer" into "Name (company or person)"
+  click "Save manually"
+  reload
+  check that page contains stored value from "e2e_customer" and stop test if fails
+  click "Sales"
+  click "My Pipeline"
+  click "New"
+  enter stored value "e2e_customer" into "Contact"
+  click exactly stored value "e2e_customer"
+  enter stored value "e2e_opportunity" into "Opportunity's Name"
+  click "Edit"
+  check that page contains stored value from "e2e_opportunity" and stop test if fails
+  click "New Quotation"
+  check that input to the right of "Customer" has value stored value "e2e_customer" and stop test if fails
+  click "Save manually"
+  grab value of "S[0-9]+" and save it as "e2e_quotation"
+  click "Catalog"
+  check that page contains stored value from "e2e_product" and stop test if fails
+  click "Add" below stored value "e2e_product"
+  click "Increase quantity" below stored value "e2e_product"
+  click "Increase quantity" below stored value "e2e_product"
+  check that input below stored value "e2e_product" has value stored value "e2e_quantity" and stop test if fails
+  click "Back to Quotation"
+  check that page from string with parameters "The quotation summary has a row labeled Total, and the amount displayed on that Total row is exactly $${e2e_expected_total}." using ai and stop test if fails
+  reload
+  check that page contains stored value from "e2e_quotation" and stop test if fails
+  check that input to the right of "Customer" has value stored value "e2e_customer" and stop test if fails
+  check that page from string with parameters "The quotation summary has a row labeled Total, and the amount displayed on that Total row is exactly $${e2e_expected_total}." using ai and stop test if fails
+  check that page contains stored value from "e2e_product" and stop test if fails
+  click "Other Info"
+  scroll down on "Tracking" using the mouse until page contains "Medium"
+  check that page from string with parameters "The Tracking section has a Source Document field whose displayed value is exactly ${e2e_opportunity}." using ai and stop test if fails
+  check that page from string with parameters "The Tracking section has a Opportunity field whose displayed value is exactly ${e2e_opportunity}." using ai and stop test if fails
+  click "Sales"
+  click "My Pipeline"
+  click stored value "e2e_opportunity"
+  click "Quotations"
+  check that page contains stored value from "e2e_quotation" and stop test if fails
+  check that input to the right of "Customer" has value stored value "e2e_customer" and stop test if fails
+  check that page from string with parameters "The quotation summary has a row labeled Total, and the amount displayed on that Total row is exactly $${e2e_expected_total}." using ai and stop test if fails
+  odoo-delete-current-record
+  check that page contains "New" and stop test if fails
+  check that page doesn't contain stored value from "e2e_quotation" and stop test if fails
+  click "Sales"
+  click "My Pipeline"
+  click stored value "e2e_opportunity"
+  odoo-delete-current-record
+  check that page contains "New" and stop test if fails
+  check that page doesn't contain stored value from "e2e_opportunity" and stop test if fails
+  click "Sales"
+  click "Customers"
+  click stored value "e2e_customer"
+  odoo-delete-current-record
+  check that page contains "New" and stop test if fails
+  check that page doesn't contain stored value from "e2e_customer" and stop test if fails
+labels: [odoo-phase3]

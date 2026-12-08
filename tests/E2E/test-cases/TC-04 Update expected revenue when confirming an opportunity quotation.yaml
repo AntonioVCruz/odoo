@@ -1,0 +1,66 @@
+# No invoice or fulfillment is created. Cancel the confirmed order before deletion.
+customSteps: |
+  odoo-sign-in
+  generate from regex "[a-z0-9]{18}", and save as "e2e_nonce"
+  save string with parameters "E2E Customer ${e2e_nonce}" as "e2e_customer"
+  save string with parameters "E2E Opportunity ${e2e_nonce}" as "e2e_opportunity"
+  save value "3" as "e2e_quantity"
+  save value "30.00" as "e2e_expected_total"
+  save value "5.00" as "e2e_initial_revenue"
+  odoo-create-owned-customer
+  click "Sales"
+  click "My Pipeline"
+  click "New"
+  enter stored value "e2e_customer" into "Contact"
+  click exactly stored value "e2e_customer"
+  enter stored value "e2e_opportunity" into "Opportunity's Name"
+  click "Edit"
+  check that page contains stored value from "e2e_opportunity" and stop test if fails
+  enter stored value "e2e_initial_revenue" into "Expected Revenue"
+  click "Save manually"
+  reload
+  check that page contains stored value from "e2e_opportunity" and stop test if fails
+  check that page from string with parameters "The opportunity's Expected Revenue field displays exactly $${e2e_initial_revenue}." using ai and stop test if fails
+  click "New Quotation"
+  check that page contains "Order Lines" and stop test if fails
+  check that input to the right of "Customer" has value stored value "e2e_customer" and stop test if fails
+  click "Save manually"
+  grab value of "S[0-9]+" and save it as "e2e_quotation"
+  click "Catalog"
+  check that page contains stored value from "e2e_product" and stop test if fails
+  click "Add" below stored value "e2e_product"
+  click "Increase quantity" below stored value "e2e_product"
+  click "Increase quantity" below stored value "e2e_product"
+  check that input below stored value "e2e_product" has value stored value "e2e_quantity" and stop test if fails
+  click "Back to Quotation"
+  odoo-verify-saved-crm-quotation
+  click "Confirm"
+  check that page "Sales Order is highlighted as the active order status." using ai and stop test if fails
+  reload
+  check that page contains "Order Lines" and stop test if fails
+  check that page contains stored value from "e2e_quotation" and stop test if fails
+  check that page "Sales Order is highlighted as the active order status." using ai and stop test if fails
+  check that page from string with parameters "The sales order's Customer field displays exactly ${e2e_customer}." using ai and stop test if fails
+  check that page contains stored value from "e2e_product" and stop test if fails
+  check that page from string with parameters "The sales order summary has a row labeled Total, and the amount displayed on that Total row is exactly $${e2e_expected_total}." using ai and stop test if fails
+  click "Sales"
+  click "My Pipeline"
+  click stored value "e2e_opportunity"
+  check that page contains "Expected Revenue" and stop test if fails
+  reload
+  check that page contains stored value from "e2e_opportunity" and stop test if fails
+  check that page from string with parameters "The opportunity's Expected Revenue field displays exactly $${e2e_expected_total}." using ai and stop test if fails
+  check that page from string with parameters "The opportunity's Orders smart button displays exactly $${e2e_expected_total}." using ai and stop test if fails
+  click "Orders"
+  check that page contains "Order Lines" and stop test if fails
+  check that page contains stored value from "e2e_quotation" and stop test if fails
+  check that page "Sales Order is highlighted as the active order status." using ai and stop test if fails
+  click "Cancel"
+  check that page contains "Cancel Order" and stop test if fails
+  click "Yes, cancel order"
+  check that page contains "Set to Quotation" and stop test if fails
+  reload
+  check that page contains "Set to Quotation" and stop test if fails
+  check that page contains stored value from "e2e_quotation" and stop test if fails
+  odoo-delete-owned-sales-journey
+labels: [odoo-phase4, odoo-tc04]

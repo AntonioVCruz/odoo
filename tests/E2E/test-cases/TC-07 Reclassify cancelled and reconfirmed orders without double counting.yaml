@@ -1,0 +1,69 @@
+customSteps: |
+  odoo-sign-in
+  generate from regex "[a-z0-9]{18}", and save as "e2e_nonce"
+  save string with parameters "E2E Customer ${e2e_nonce}" as "e2e_customer"
+  save string with parameters "E2E Opportunity ${e2e_nonce}" as "e2e_opportunity"
+  odoo-create-owned-customer
+  odoo-create-opportunity-for-owned-customer
+  save value "3" as "e2e_quantity"
+  save value "30.00" as "e2e_expected_total"
+  odoo-create-service-quotation-with-quantity
+  odoo-confirm-current-crm-quotation
+  click "Sales"
+  click "My Pipeline"
+  click stored value "e2e_opportunity"
+  check that page contains "Expected Revenue" and stop test if fails
+  reload
+  check that page contains stored value from "e2e_opportunity" and stop test if fails
+  check that page "The opportunity's Orders smart button displays exactly $30.00." using ai and stop test if fails
+  check that page "The opportunity's Expected Revenue field displays exactly $30.00." using ai and stop test if fails
+  click "Orders"
+  check that page contains "Order Lines" and stop test if fails
+  check that page contains stored value from "e2e_quotation" and stop test if fails
+  odoo-cancel-current-crm-order
+  click "Sales"
+  click "My Pipeline"
+  click stored value "e2e_opportunity"
+  check that page contains "Expected Revenue" and stop test if fails
+  reload
+  check that page contains stored value from "e2e_opportunity" and stop test if fails
+  check that page "There is no Orders smart button in the opportunity's smart-button area." using ai and stop test if fails
+  check that page "The opportunity's Quotations smart button shows 0." using ai and stop test if fails
+  check that page "The opportunity's Expected Revenue field displays exactly $30.00." using ai and stop test if fails
+  click "Quotations"
+  check that page contains "Set to Quotation" and stop test if fails
+  check that page contains stored value from "e2e_quotation" and stop test if fails
+  click "Set to Quotation"
+  check that page contains button "Confirm" and stop test if fails
+  check that page "Quotation is highlighted as the active order status." using ai and stop test if fails
+  reload
+  check that page contains "Order Lines" and stop test if fails
+  check that page contains stored value from "e2e_quotation" and stop test if fails
+  check that page "Quotation is highlighted as the active order status." using ai and stop test if fails
+  check that input to the right of "Customer" has value stored value "e2e_customer" and stop test if fails
+  check that page from string with parameters "The quotation summary's Total row displays exactly $${e2e_expected_total}." using ai and stop test if fails
+  click "Sales"
+  click "My Pipeline"
+  click stored value "e2e_opportunity"
+  check that page contains "Expected Revenue" and stop test if fails
+  check that page "There is no Orders smart button in the opportunity's smart-button area." using ai and stop test if fails
+  check that page "The opportunity's Quotations smart button shows 1." using ai and stop test if fails
+  click "Quotations"
+  check that page contains "Order Lines" and stop test if fails
+  check that page contains stored value from "e2e_quotation" and stop test if fails
+  odoo-confirm-current-crm-quotation
+  click "Sales"
+  click "My Pipeline"
+  click stored value "e2e_opportunity"
+  check that page contains "Expected Revenue" and stop test if fails
+  reload
+  check that page contains stored value from "e2e_opportunity" and stop test if fails
+  check that page "The opportunity's Orders smart button displays exactly $30.00." using ai and stop test if fails
+  check that page "The opportunity's Quotations smart button shows 0." using ai and stop test if fails
+  check that page "The opportunity's Expected Revenue field displays exactly $30.00." using ai and stop test if fails
+  click "Orders"
+  check that page contains "Order Lines" and stop test if fails
+  check that page contains stored value from "e2e_quotation" and stop test if fails
+  odoo-cancel-current-crm-order
+  odoo-delete-owned-sales-journey
+labels: [odoo-phase4, odoo-tc07]

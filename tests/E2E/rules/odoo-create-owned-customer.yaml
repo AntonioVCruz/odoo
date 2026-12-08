@@ -1,0 +1,10 @@
+# Caller supplies a nonce-based e2e_customer name; this rule does not use a shared customer fixture.
+steps: |
+  click "Sales"
+  click "Customers"
+  click "New"
+  enter stored value "e2e_customer" into "Name (company or person)"
+  click "Save manually"
+  reload
+  check that page contains stored value from "e2e_customer" and stop test if fails
+labels: [odoo-phase4]
