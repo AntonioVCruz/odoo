@@ -1,3 +1,5 @@
+> Current hosted status: **passed**, all eight cases, on [run 48066926251](https://github.com/AntonioVCruz/odoo/actions/runs/48066926251). See [HOSTED-VALIDATION.md](HOSTED-VALIDATION.md) for the exact tested revision, preserved initial failure, fork dispatch branch and cleanup evidence. Preparation-time statements below describe the earlier local checkpoint.
+
 # Local source environment for browser E2E development
 
 This harness builds the checked-out Odoo source. It does not install an Odoo release package. Browser cases and cloud connectivity are separate work; HTTP readiness does not establish rendered browser behavior.

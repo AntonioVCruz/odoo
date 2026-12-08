@@ -1,3 +1,5 @@
+> Current hosted status: **passed**, all eight cases, on [run 48066926251](https://github.com/AntonioVCruz/odoo/actions/runs/48066926251). See [HOSTED-VALIDATION.md](HOSTED-VALIDATION.md) for the exact tested revision, preserved initial failure, fork dispatch branch and cleanup evidence. Preparation-time statements below describe the earlier local checkpoint.
+
 # Validation evidence
 
 Recorded 2026-12-08. Application source: `028325586f9ba6b6b4106559515ac3a40601cbdb`. Local source-built image: `sha256:b7d9360f5db06dd64e42c4c683a9149bdacba78e276f2d9b4a015343959e78e5`. Browser runs used CLI 3.0.0 on Node 22.15.0, a single execution worker, no execution/click retries, and the localhost tunnel to port 18069.

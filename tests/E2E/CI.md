@@ -1,3 +1,5 @@
+> Current hosted status: **passed**, all eight cases, on [run 48066926251](https://github.com/AntonioVCruz/odoo/actions/runs/48066926251). See [HOSTED-VALIDATION.md](HOSTED-VALIDATION.md) for the exact tested revision, preserved initial failure, fork dispatch branch and cleanup evidence. Preparation-time statements below describe the earlier local checkpoint.
+
 > Hosted-test authorization: the existing Odoo suite may be used only with explicit `use_existing_suite=true` dispatch on AntonioVCruz/odoo. The fork also trusts its published master-testrigor-e2e candidate branch so the tested master source can run without replacing the default 20.0 application source. Dedicated CI remains the recommended ongoing arrangement.
 
 # Opt-in CI preparation
