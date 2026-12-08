@@ -1,0 +1,129 @@
+name: CRM and Sales browser E2E (opt-in)
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_e2e:
+        description: Run the eight cloud browser cases against an isolated source build
+        type: boolean
+        default: false
+        required: true
+      use_existing_suite:
+        description: Allow the existing Odoo development suite for this explicitly approved dispatch
+        type: boolean
+        default: false
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: odoo-e2e-${{ vars.TESTRIGOR_SUITE_ID || 'unconfigured' }}
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch) || (github.repository == 'AntonioVCruz/odoo' && github.ref == 'refs/heads/master-testrigor-e2e')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    outputs:
+      ready: ${{ steps.config.outputs.ready }}
+    steps:
+      - name: Check explicit opt-in and configuration before checkout
+        id: config
+        env:
+          E2E_REQUESTED: ${{ inputs.run_e2e }}
+          E2E_ENABLED: ${{ vars.TESTRIGOR_CI_ENABLED }}
+          E2E_SUITE: ${{ vars.TESTRIGOR_SUITE_ID }}
+          E2E_TOKEN: ${{ secrets.TESTRIGOR_CI_TOKEN }}
+          E2E_ALLOW_EXISTING: ${{ inputs.use_existing_suite }}
+          E2E_REPOSITORY: ${{ github.repository }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os
+          import re
+          ready = (
+              os.environ['E2E_REQUESTED'] == 'true'
+              and os.environ['E2E_ENABLED'] == 'true'
+              and bool(os.environ['E2E_TOKEN'].strip())
+              and re.fullmatch(r'[A-Za-z0-9_-]{8,100}', os.environ['E2E_SUITE']) is not None
+              and (
+                  os.environ['E2E_SUITE'] != 'ou8mujRJKerhx7bqz'
+                  or (os.environ['E2E_ALLOW_EXISTING'] == 'true' and os.environ['E2E_REPOSITORY'] == 'AntonioVCruz/odoo')
+              )
+          )
+          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as stream:
+              stream.write(f'ready={str(ready).lower()}\n')
+          print('E2E ready.' if ready else 'E2E skipped: explicit opt-in and a dedicated configured CI suite are required.')
+          PY
+
+  e2e:
+    needs: gate
+    if: needs.gate.outputs.ready == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    continue-on-error: true
+    env:
+      SOURCE_SHA: ${{ github.sha }}
+      SOURCE_REF: ${{ github.ref }}
+      HARNESS_SHA: ${{ github.workflow_sha }}
+      TESTRIGOR_SUITE_ID: ${{ vars.TESTRIGOR_SUITE_ID }}
+      TR_BRANCH: ci-${{ github.run_id }}-${{ github.run_attempt }}
+      TR_COMMIT: ${{ github.sha }}
+      E2E_ALLOW_EXISTING_SUITE: ${{ inputs.use_existing_suite && github.repository == 'AntonioVCruz/odoo' }}
+    steps:
+      - name: Set private state and public report locations
+        shell: bash
+        run: |
+          echo "ODOO_E2E_STATE_DIR=$RUNNER_TEMP/odoo-e2e-private" >> "$GITHUB_ENV"
+          echo "ODOO_E2E_REPORT_DIR=$RUNNER_TEMP/odoo-e2e-report" >> "$GITHUB_ENV"
+      - name: Check out trusted source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Set up verified Node runtime
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22.15.0
+      - name: Install pinned CLI outside the checkout
+        shell: bash
+        run: npm install --prefix "$RUNNER_TEMP/testrigor-cli" --no-audit --no-fund @testrigor/testrigor-cli@3.0.0
+      - name: Configure and mask private application credentials
+        shell: bash
+        run: |
+          python3 tests/E2E/scripts/configure.py "$ODOO_E2E_STATE_DIR"
+          python3 tests/E2E/scripts/ci-runtime.py mask
+          python3 tests/E2E/scripts/ci-runtime.py permissions
+      - name: Build checked-out Odoo and verify installation
+        shell: bash
+        run: bash tests/E2E/scripts/install-odoo.sh install
+      - name: Create disposable cloud login
+        shell: bash
+        run: python3 tests/E2E/scripts/ci-runtime.py create
+      - name: Run full suite and validate fresh report
+        env:
+          TESTRIGOR_API_KEY: ${{ secrets.TESTRIGOR_CI_TOKEN }}
+        shell: bash
+        run: python3 tests/E2E/scripts/ci-run.py
+      - name: Retire disposable cloud login and audit owned records
+        if: always()
+        shell: bash
+        run: python3 tests/E2E/scripts/ci-runtime.py close
+      - name: Collect sanitized deployment diagnostics
+        if: always()
+        shell: bash
+        run: python3 tests/E2E/scripts/ci-runtime.py logs
+      - name: Upload sanitized evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: odoo-e2e-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/odoo-e2e-report
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Remove only this ephemeral deployment and private state
+        if: always()
+        shell: bash
+        run: python3 tests/E2E/scripts/ci-runtime.py destroy
