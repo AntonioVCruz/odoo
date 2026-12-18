@@ -1,0 +1,6 @@
+steps: |
+  click "Actions menu"
+  click "Delete"
+  check that page contains "Bye-bye, record!" and stop test if fails
+  click "Delete" below "Bye-bye, record!"
+labels: [odoo-phase3]

@@ -1,0 +1,64 @@
+customSteps: |
+  odoo-sign-in
+  generate from regex "[a-z0-9]{18}", and save as "e2e_nonce"
+  save string with parameters "E2E Customer ${e2e_nonce}" as "e2e_customer"
+  save string with parameters "E2E Opportunity ${e2e_nonce}" as "e2e_opportunity"
+  odoo-create-owned-customer
+  odoo-create-opportunity-for-owned-customer
+  enter "5.00" into "Expected Revenue"
+  click "Save manually"
+  reload
+  check that page contains stored value from "e2e_opportunity" and stop test if fails
+  check that page "The opportunity's Expected Revenue field displays exactly $5.00." using ai and stop test if fails
+  save value "3" as "e2e_quantity"
+  save value "30.00" as "e2e_expected_total"
+  odoo-create-service-quotation-with-quantity
+  save string with parameters "${e2e_quotation}" as "e2e_order_a"
+  odoo-confirm-current-crm-quotation
+  click "Sales"
+  click "My Pipeline"
+  click stored value "e2e_opportunity"
+  check that page contains "Expected Revenue" and stop test if fails
+  reload
+  check that page contains stored value from "e2e_opportunity" and stop test if fails
+  check that page "The opportunity's Expected Revenue field displays exactly $30.00." using ai and stop test if fails
+  check that page "The opportunity's Orders smart button displays exactly $30.00." using ai and stop test if fails
+  save value "2" as "e2e_quantity"
+  save value "20.00" as "e2e_expected_total"
+  odoo-create-service-quotation-with-quantity
+  save string with parameters "${e2e_quotation}" as "e2e_order_b"
+  odoo-confirm-current-crm-quotation
+  click "Sales"
+  click "My Pipeline"
+  click stored value "e2e_opportunity"
+  check that page contains "Expected Revenue" and stop test if fails
+  reload
+  check that page contains stored value from "e2e_opportunity" and stop test if fails
+  check that page "The opportunity's Expected Revenue field displays exactly $30.00." using ai and stop test if fails
+  check that page "The opportunity's Orders smart button displays exactly $50.00." using ai and stop test if fails
+  click "Orders"
+  check that page contains stored value from "e2e_order_a" and stop test if fails
+  check that page contains stored value from "e2e_order_b" and stop test if fails
+  check that page from string with parameters "The sales order results list has exactly two records, with references ${e2e_order_a} and ${e2e_order_b}." using ai and stop test if fails
+  click stored value "e2e_order_a"
+  check that page contains "Order Lines" and stop test if fails
+  save string with parameters "${e2e_order_a}" as "e2e_quotation"
+  check that page contains stored value from "e2e_quotation" and stop test if fails
+  check that page "The sales order summary's Total row displays exactly $30.00." using ai and stop test if fails
+  odoo-cancel-current-crm-order
+  odoo-delete-current-record
+  check that page contains "New" and stop test if fails
+  check that page doesn't contain stored value from "e2e_order_a" and stop test if fails
+  click "Sales"
+  click "My Pipeline"
+  click stored value "e2e_opportunity"
+  check that page contains "Expected Revenue" and stop test if fails
+  check that page "The opportunity's Orders smart button displays exactly $20.00." using ai and stop test if fails
+  click "Orders"
+  check that page contains "Order Lines" and stop test if fails
+  save string with parameters "${e2e_order_b}" as "e2e_quotation"
+  check that page contains stored value from "e2e_quotation" and stop test if fails
+  check that page "The sales order summary's Total row displays exactly $20.00." using ai and stop test if fails
+  odoo-cancel-current-crm-order
+  odoo-delete-owned-sales-journey
+labels: [odoo-phase4, odoo-tc06]

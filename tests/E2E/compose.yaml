@@ -1,0 +1,46 @@
+services:
+  db:
+    image: postgres:16-bookworm@sha256:cd0e9518bda5f2ea667ff84d22795d089720c883f288e215d97ce57437e8ef37
+    env_file: ${ODOO_E2E_STATE_DIR:?Set ODOO_E2E_STATE_DIR}/postgres.env
+    volumes:
+      - database:/var/lib/postgresql/data
+      - ${ODOO_E2E_STATE_DIR}/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+    networks: [isolated]
+    mem_limit: 1g
+  app:
+    image: odoo-e2e-source:${ODOO_E2E_SOURCE_REVISION:?Set source revision}
+    build:
+      context: ../..
+      dockerfile: tests/E2E/Dockerfile
+      args:
+        SOURCE_REVISION: ${ODOO_E2E_SOURCE_REVISION}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${ODOO_E2E_HTTP_PORT:-18069}:8069"
+      - "[::1]:${ODOO_E2E_HTTP_PORT:-18069}:8069"
+    volumes:
+      - filestore:/var/lib/odoo
+      - ${ODOO_E2E_STATE_DIR}/odoo.conf:/run/odoo/odoo.conf:ro
+      - ${ODOO_E2E_STATE_DIR}/bootstrap.json:/run/odoo/bootstrap.json:ro
+    networks: [isolated, local_http]
+    mem_limit: 3g
+    healthcheck:
+      test: ["CMD", "python", "tests/E2E/scripts/probe.py"]
+      interval: 5s
+      timeout: 15s
+      retries: 60
+      start_period: 30s
+networks:
+  local_http: {}
+  isolated:
+    internal: true
+volumes:
+  database:
+  filestore:

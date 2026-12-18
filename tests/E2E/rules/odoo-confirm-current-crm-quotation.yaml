@@ -1,0 +1,11 @@
+steps: |
+  check that page contains stored value from "e2e_quotation" and stop test if fails
+  click "Confirm"
+  check that page "Sales Order is highlighted as the active order status." using ai and stop test if fails
+  reload
+  check that page contains "Order Lines" and stop test if fails
+  check that page contains stored value from "e2e_quotation" and stop test if fails
+  check that page "Sales Order is highlighted as the active order status." using ai and stop test if fails
+  check that page from string with parameters "The sales order's Customer field displays exactly ${e2e_customer}." using ai and stop test if fails
+  check that page from string with parameters "The sales order summary has a row labeled Total, and the amount displayed on that Total row is exactly $${e2e_expected_total}." using ai and stop test if fails
+labels: [odoo-phase4]
